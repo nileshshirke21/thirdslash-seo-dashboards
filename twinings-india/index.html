@@ -198,7 +198,735 @@ options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{colo
 
 <!-- TECH AUDIT TAB -->
 <div id="tab-techaudit" class="section">
-<div class="no-data" style="margin-top:16px;"><p><strong>Technical audit pending.</strong> twiningsindia.com rate-limits automated crawlers (HTTP 429), so a complete, clean site crawl is not available yet. The audit will appear here once a full crawl is completed.</p></div></div>
+
+<style>
+/* ── Tech Audit Scoped Styles ── */
+.ta-wrap {
+  --navy:#1B2A4A; --orange:#F4812A; --orange-light:#FEF0E6; --bg:#F5F6F8; --card:#fff; --border:#E4E7ED;
+  --text:#1A1D23; --text-muted:#6B7280; --text-light:#9CA3AF;
+  --red:#DC2626; --red-bg:#FEF2F2; --red-border:#FECACA;
+  --amber:#D97706; --amber-bg:#FFFBEB; --amber-border:#FDE68A;
+  --green:#16A34A; --green-bg:#F0FDF4; --green-border:#BBF7D0;
+  --blue:#2563EB; --blue-bg:#EFF6FF; --blue-border:#BFDBFE;
+  --purple:#7C3AED; --purple-bg:#F5F3FF; --purple-border:#DDD6FE;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+}
+.ta-banner {
+  background: var(--navy);
+  border-radius: 12px;
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-bottom: 24px;
+  color: #fff;
+}
+.ta-score-ring {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  flex-shrink: 0;
+}
+.ta-score-ring svg {
+  transform: rotate(-90deg);
+}
+.ta-score-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ta-score-num .ta-big {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+}
+.ta-score-num .ta-of {
+  font-size: 13px;
+  opacity: .6;
+}
+.ta-banner-text h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.ta-banner-text p {
+  margin: 0;
+  opacity: .7;
+  font-size: 14px;
+}
+.ta-banner-text .ta-label {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ta-banner-flat { align-items: flex-start; }
+.ta-banner-stats {
+  display: flex;
+  gap: 40px;
+  margin-top: 20px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.ta-banner-stat { flex: 0 0 auto; }
+.ta-banner-stat-val { font-size: 28px; font-weight: 800; }
+.ta-banner-stat-label { font-size: 12px; opacity: .65; margin: 2px 0 4px; }
+.ta-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.ta-metric-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+}
+.ta-metric-card .ta-delta { display: block; margin-top: 6px; font-size: 11px; }
+.ta-metric-card .ta-delta-pos { color: var(--green); }
+.ta-metric-card .ta-delta-neg { color: var(--red); }
+.ta-metric-card .ta-delta-neutral { color: var(--text-light); font-weight: 400; }
+.ta-metric-card .ta-mc-val {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--navy);
+}
+.ta-metric-card .ta-mc-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.ta-metric-card.ta-mc-red .ta-mc-val { color: var(--red); }
+.ta-metric-card.ta-mc-amber .ta-mc-val { color: var(--amber); }
+.ta-metric-card.ta-mc-green .ta-mc-val { color: var(--green); }
+
+/* High Priority Issues table */
+.ta-hp-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.ta-hp-header {
+  padding: 14px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--navy);
+  background: var(--red-bg);
+  border-bottom: 1px solid var(--border);
+}
+.ta-hp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ta-hp-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.ta-hp-table td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.ta-hp-table tr:last-child td { border-bottom: none; }
+.ta-hp-section td {
+  background: var(--bg);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--navy);
+  padding: 8px 12px;
+}
+.ta-hp-section-count { font-weight: 400; text-transform: none; color: var(--text-muted); }
+.ta-hp-table .ta-delta-pos { color: var(--green); font-weight: 600; }
+.ta-hp-table .ta-delta-neg { color: var(--red); font-weight: 600; }
+.ta-hp-table .ta-delta-neutral { color: var(--text-light); }
+
+.ta-legend {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.ta-legend span {
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* Filters */
+.ta-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.ta-chip {
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: all .15s;
+}
+.ta-chip.active {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+.ta-chip:hover {
+  border-color: var(--navy);
+}
+.ta-select {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--card);
+  cursor: pointer;
+}
+.ta-stat-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* Issue table */
+.ta-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--card);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.ta-table th {
+  background: var(--bg);
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--text-muted);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.ta-table td {
+  padding: 12px 14px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.ta-table tr:last-child td { border-bottom: none; }
+.ta-table tr.ta-row-issue { cursor: pointer; }
+.ta-table tr.ta-row-issue:hover { background: var(--bg); }
+
+/* Pills */
+.ta-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ta-pill-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+.ta-pill-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.ta-pill-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+.ta-pill-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+
+/* Priority badges */
+.ta-prio {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.ta-prio-high { background: var(--red-bg); color: var(--red); }
+.ta-prio-medium { background: var(--amber-bg); color: var(--amber); }
+.ta-prio-low { background: var(--blue-bg); color: var(--blue); }
+
+/* Source tag */
+.ta-src {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--purple-bg);
+  color: var(--purple);
+  border: 1px solid var(--purple-border);
+  margin-left: 4px;
+}
+.ta-src-gsc {
+  background: var(--blue-bg);
+  color: var(--blue);
+  border: 1px solid var(--blue-border);
+}
+.ta-src-both {
+  background: linear-gradient(90deg, var(--purple-bg) 50%, var(--blue-bg) 50%);
+  color: var(--navy);
+  border: 1px solid var(--border);
+}
+
+/* Month-over-month delta line (Tech Audit banner) */
+.ta-delta { font-size: 13px; font-weight: 600; }
+.ta-delta-pos { color: #86EFAC; }
+.ta-delta-neg { color: #FCA5A5; }
+.ta-delta-neutral { color: rgba(255,255,255,.6); font-weight: 400; }
+
+/* Expandable URL panel */
+.ta-url-panel {
+  display: none;
+}
+.ta-url-panel.open {
+  display: table-row;
+}
+.ta-url-panel td {
+  background: var(--bg);
+  padding: 0;
+}
+.ta-url-inner {
+  padding: 12px 20px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.ta-url-inner .ta-url-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.ta-url-inner .ta-url-item:last-child { border-bottom: none; }
+.ta-url-inner .ta-url-item a {
+  color: var(--blue);
+  text-decoration: none;
+  word-break: break-all;
+}
+.ta-url-inner .ta-url-item a:hover { text-decoration: underline; }
+.ta-copy-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+.ta-copy-btn:hover { background: var(--border); }
+
+/* Owner / Status dropdowns in table */
+.ta-table select {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  background: var(--card);
+  cursor: pointer;
+}
+
+/* Expand arrow */
+.ta-arrow {
+  display: inline-block;
+  transition: transform .2s;
+  margin-right: 6px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.ta-arrow.open {
+  transform: rotate(90deg);
+}
+</style>
+
+<div class="ta-wrap">
+
+  <!-- Crawl Summary Banner (replaces the old 0-100 health score) -->
+  <div class="ta-banner ta-banner-flat">
+    <div class="ta-banner-text" style="width:100%">
+      <h2>Technical SEO Crawl Summary</h2>
+      <p>Screaming Frog Crawl &middot; Dec 2026</p>
+      
+      <div class="ta-banner-stats">
+        <div class="ta-banner-stat">
+          <div class="ta-banner-stat-val">80</div>
+          <div class="ta-banner-stat-label">Total Pages</div>
+          <div><span class="ta-delta ta-delta-neutral">No prior crawl to compare</span></div>
+        </div>
+        <div class="ta-banner-stat">
+          <div class="ta-banner-stat-val">58</div>
+          <div class="ta-banner-stat-label">Indexable</div>
+          <div><span class="ta-delta ta-delta-neutral">No prior crawl to compare</span></div>
+        </div>
+        <div class="ta-banner-stat">
+          <div class="ta-banner-stat-val">27</div>
+          <div class="ta-banner-stat-label">Total Errors (404/3xx/5xx)</div>
+          <div><span class="ta-delta ta-delta-neutral">No prior crawl to compare</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- High Priority Issues — replaces the old fixed metric-card grid. HIGH
+       priority only (Medium/Low stay in the detailed issue list below, via
+       its own priority filter) — this table is deliberately the "fix this
+       first" view, not the full list. Overall site stats (pages/indexable)
+       live in the banner above, not here. -->
+  <div class="ta-hp-wrap">
+    <div class="ta-hp-header">High Priority Issues</div>
+    <table class="ta-hp-table">
+      <thead><tr>
+        <th>Issue</th><th style="text-align:center">Total Count</th><th style="text-align:center">Priority</th>
+        <th style="text-align:center">% Change</th><th style="text-align:center">Absolute Change</th>
+      </tr></thead>
+      <tbody>      <tr>
+        <td>58 pages with duplicate H1 tags <span class="ta-src ">SF</span></td>
+        <td style="text-align:center"><span class="ta-pill ta-pill-red">58</span></td>
+        <td style="text-align:center"><span class="ta-prio ta-prio-high">HIGH</span></td>
+        <td style="text-align:center">&mdash;</td>
+        <td style="text-align:center">&mdash;</td>
+      </tr>      <tr>
+        <td>10 pages returning a 404 / other 4xx error <span class="ta-src ">SF</span></td>
+        <td style="text-align:center"><span class="ta-pill ta-pill-red">10</span></td>
+        <td style="text-align:center"><span class="ta-prio ta-prio-high">HIGH</span></td>
+        <td style="text-align:center">&mdash;</td>
+        <td style="text-align:center">&mdash;</td>
+      </tr>      <tr>
+        <td>17 pages with 3xx redirects <span class="ta-src ">SF</span></td>
+        <td style="text-align:center"><span class="ta-pill ta-pill-red">17</span></td>
+        <td style="text-align:center"><span class="ta-prio ta-prio-high">HIGH</span></td>
+        <td style="text-align:center">&mdash;</td>
+        <td style="text-align:center">&mdash;</td>
+      </tr></tbody>
+    </table>
+  </div>
+
+
+  <!-- Filters -->
+  <div class="ta-filters">
+    <button class="ta-chip active" data-cat="all" onclick="taFilter(this)">All Issues</button>
+    <button class="ta-chip" data-cat="errors" onclick="taFilter(this)">Errors</button>
+    <button class="ta-chip" data-cat="onpage" onclick="taFilter(this)">On-Page</button>
+    <button class="ta-chip" data-cat="content" onclick="taFilter(this)">Content</button>
+    <button class="ta-chip" data-cat="technical" onclick="taFilter(this)">Technical</button>
+    <button class="ta-chip" data-cat="sf" onclick="taFilter(this)">SF</button>
+    
+    <select class="ta-select" id="ta-prio-filter" onchange="taApplyFilters()">
+      <option value="all">All Priorities</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+    </select>
+    <select class="ta-select" id="ta-status-filter" onchange="taApplyFilters()">
+      <option value="all">All Statuses</option>
+      <option value="Not Started">Not Started</option><option value="In Progress">In Progress</option><option value="Need Developer's Help">Need Developer's Help</option><option value="In Review">In Review</option><option value="Changes Done">Changes Done</option><option value="Not Possible">Not Possible</option>
+    </select>
+  </div>
+
+  <!-- Issue Log Table -->
+  <table class="ta-table" id="ta-issue-table">
+    <thead>
+      <tr>
+        <th style="width:28%">Issue</th>
+        <th style="width:60px">Count</th>
+        <th style="width:80px">Priority</th>
+        <th style="width:22%">What This Means</th>
+        <th style="width:22%">How to Fix It</th>
+        <th style="width:150px">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="ta-row-issue" data-id="i01" data-cat="onpage" data-prio="high" data-src="SF" onclick="taToggle('i01')">
+        <td><span class="ta-arrow" id="ta-arrow-i01">&#9654;</span>58 pages with duplicate H1 tags <span class="ta-src" title="Source: Screaming Frog">SF</span></td>
+        <td><span class="ta-pill ta-pill-red">58</span></td>
+        <td><span class="ta-prio ta-prio-high">HIGH</span></td>
+        <td>Multiple H1 tags on a page dilute the heading hierarchy and confuse search engines about the primary topic.</td>
+        <td>Ensure each page has exactly one H1 tag. Demote additional H1s to H2 or H3 as appropriate.</td>
+        <td onclick="event.stopPropagation()"><select class="ta-select ta-stat-sel ta-admin-only" data-key="h1_duplicate" style="background:rgb(255, 255, 255);display:none" onchange="taSaveStatus(this)"><option value="Not Started" data-color="rgb(255, 255, 255)" selected>Not Started</option><option value="In Progress" data-color="rgb(252, 201, 138)">In Progress</option><option value="Need Developer's Help" data-color="rgb(252, 212, 212)">Need Developer's Help</option><option value="In Review" data-color="rgb(255, 242, 166)">In Review</option><option value="Changes Done" data-color="rgb(201, 238, 201)">Changes Done</option><option value="Not Possible" data-color="rgb(217, 217, 217)">Not Possible</option></select><span class="ta-stat-badge" data-key="h1_duplicate" style="background:rgb(255, 255, 255)">Not Started</span></td>
+      </tr>
+      <tr class="ta-url-panel" id="ta-panel-i01">
+        <td colspan="6">
+          <div class="ta-url-inner" id="ta-urls-i01"></div>
+        </td>
+      </tr>
+      <tr class="ta-row-issue" data-id="i02" data-cat="errors" data-prio="high" data-src="SF" onclick="taToggle('i02')">
+        <td><span class="ta-arrow" id="ta-arrow-i02">&#9654;</span>10 pages returning a 404 / other 4xx error <span class="ta-src" title="Source: Screaming Frog">SF</span></td>
+        <td><span class="ta-pill ta-pill-red">10</span></td>
+        <td><span class="ta-prio ta-prio-high">HIGH</span></td>
+        <td>These pages return a 404 or other 4xx error — confirmed either by our own crawl, by Google Search Console, or both. Search engines will deindex them and users hitting these URLs get a dead end.</td>
+        <td>Set up 301 redirects to the most relevant live page. If the content was removed intentionally, ensure proper 410 Gone status and update internal links.</td>
+        <td onclick="event.stopPropagation()"><select class="ta-select ta-stat-sel ta-admin-only" data-key="404_errors" style="background:rgb(255, 255, 255);display:none" onchange="taSaveStatus(this)"><option value="Not Started" data-color="rgb(255, 255, 255)" selected>Not Started</option><option value="In Progress" data-color="rgb(252, 201, 138)">In Progress</option><option value="Need Developer's Help" data-color="rgb(252, 212, 212)">Need Developer's Help</option><option value="In Review" data-color="rgb(255, 242, 166)">In Review</option><option value="Changes Done" data-color="rgb(201, 238, 201)">Changes Done</option><option value="Not Possible" data-color="rgb(217, 217, 217)">Not Possible</option></select><span class="ta-stat-badge" data-key="404_errors" style="background:rgb(255, 255, 255)">Not Started</span></td>
+      </tr>
+      <tr class="ta-url-panel" id="ta-panel-i02">
+        <td colspan="6">
+          <div class="ta-url-inner" id="ta-urls-i02"></div>
+        </td>
+      </tr>
+      <tr class="ta-row-issue" data-id="i03" data-cat="technical" data-prio="high" data-src="SF" onclick="taToggle('i03')">
+        <td><span class="ta-arrow" id="ta-arrow-i03">&#9654;</span>17 pages with 3xx redirects <span class="ta-src" title="Source: Screaming Frog">SF</span></td>
+        <td><span class="ta-pill ta-pill-red">17</span></td>
+        <td><span class="ta-prio ta-prio-high">HIGH</span></td>
+        <td>Redirect chains waste crawl budget and dilute link equity — confirmed either by our own crawl, by Google Search Console, or both. Too many redirects slow down page discovery.</td>
+        <td>Update internal links to point directly to the final destination URL. Remove unnecessary redirect hops. Consolidate redirect chains to single 301s.</td>
+        <td onclick="event.stopPropagation()"><select class="ta-select ta-stat-sel ta-admin-only" data-key="3xx_redirects" style="background:rgb(255, 255, 255);display:none" onchange="taSaveStatus(this)"><option value="Not Started" data-color="rgb(255, 255, 255)" selected>Not Started</option><option value="In Progress" data-color="rgb(252, 201, 138)">In Progress</option><option value="Need Developer's Help" data-color="rgb(252, 212, 212)">Need Developer's Help</option><option value="In Review" data-color="rgb(255, 242, 166)">In Review</option><option value="Changes Done" data-color="rgb(201, 238, 201)">Changes Done</option><option value="Not Possible" data-color="rgb(217, 217, 217)">Not Possible</option></select><span class="ta-stat-badge" data-key="3xx_redirects" style="background:rgb(255, 255, 255)">Not Started</span></td>
+      </tr>
+      <tr class="ta-url-panel" id="ta-panel-i03">
+        <td colspan="6">
+          <div class="ta-url-inner" id="ta-urls-i03"></div>
+        </td>
+      </tr>
+      <tr class="ta-row-issue" data-id="i04" data-cat="technical" data-prio="medium" data-src="SF" onclick="taToggle('i04')">
+        <td><span class="ta-arrow" id="ta-arrow-i04">&#9654;</span>2 broken resources (scripts, images, stylesheets) <span class="ta-src" title="Source: Screaming Frog">SF</span></td>
+        <td><span class="ta-pill ta-pill-amber">2</span></td>
+        <td><span class="ta-prio ta-prio-medium">MEDIUM</span></td>
+        <td>These are broken JavaScript, CSS, image, or font files referenced from your site's shared template — usually the same broken reference loading on every page, not a broken content link. Can hurt Core Web Vitals and cause console errors.</td>
+        <td>Update or remove the broken resource reference in your theme/plugin code. Since it's loaded from a shared template, fixing it once resolves it site-wide.</td>
+        <td onclick="event.stopPropagation()"><select class="ta-select ta-stat-sel ta-admin-only" data-key="broken_resources" style="background:rgb(255, 255, 255);display:none" onchange="taSaveStatus(this)"><option value="Not Started" data-color="rgb(255, 255, 255)" selected>Not Started</option><option value="In Progress" data-color="rgb(252, 201, 138)">In Progress</option><option value="Need Developer's Help" data-color="rgb(252, 212, 212)">Need Developer's Help</option><option value="In Review" data-color="rgb(255, 242, 166)">In Review</option><option value="Changes Done" data-color="rgb(201, 238, 201)">Changes Done</option><option value="Not Possible" data-color="rgb(217, 217, 217)">Not Possible</option></select><span class="ta-stat-badge" data-key="broken_resources" style="background:rgb(255, 255, 255)">Not Started</span></td>
+      </tr>
+      <tr class="ta-url-panel" id="ta-panel-i04">
+        <td colspan="6">
+          <div class="ta-url-inner" id="ta-urls-i04"></div>
+        </td>
+      </tr>
+      <tr class="ta-row-issue" data-id="i05" data-cat="onpage" data-prio="medium" data-src="SF" onclick="taToggle('i05')">
+        <td><span class="ta-arrow" id="ta-arrow-i05">&#9654;</span>9 pages with titles over 70 characters <span class="ta-src" title="Source: Screaming Frog">SF</span></td>
+        <td><span class="ta-pill ta-pill-amber">9</span></td>
+        <td><span class="ta-prio ta-prio-medium">MEDIUM</span></td>
+        <td>Titles longer than 70 characters get truncated in Google search results, reducing click-through rates.</td>
+        <td>Rewrite titles to be under 70 characters while keeping the primary keyword near the front. Remove filler words.</td>
+        <td onclick="event.stopPropagation()"><select class="ta-select ta-stat-sel ta-admin-only" data-key="title_long" style="background:rgb(255, 255, 255);display:none" onchange="taSaveStatus(this)"><option value="Not Started" data-color="rgb(255, 255, 255)" selected>Not Started</option><option value="In Progress" data-color="rgb(252, 201, 138)">In Progress</option><option value="Need Developer's Help" data-color="rgb(252, 212, 212)">Need Developer's Help</option><option value="In Review" data-color="rgb(255, 242, 166)">In Review</option><option value="Changes Done" data-color="rgb(201, 238, 201)">Changes Done</option><option value="Not Possible" data-color="rgb(217, 217, 217)">Not Possible</option></select><span class="ta-stat-badge" data-key="title_long" style="background:rgb(255, 255, 255)">Not Started</span></td>
+      </tr>
+      <tr class="ta-url-panel" id="ta-panel-i05">
+        <td colspan="6">
+          <div class="ta-url-inner" id="ta-urls-i05"></div>
+        </td>
+      </tr>
+      <tr class="ta-row-issue" data-id="i06" data-cat="content" data-prio="medium" data-src="SF" onclick="taToggle('i06')">
+        <td><span class="ta-arrow" id="ta-arrow-i06">&#9654;</span>28 pages with thin / low content <span class="ta-src" title="Source: Screaming Frog">SF</span></td>
+        <td><span class="ta-pill ta-pill-amber">28</span></td>
+        <td><span class="ta-prio ta-prio-medium">MEDIUM</span></td>
+        <td>Pages with very little content provide minimal value to users and are unlikely to rank. Google may flag these as low-quality.</td>
+        <td>Expand content to at least 300 words with useful, unique information. If the page serves no purpose, consider consolidating or removing it.</td>
+        <td onclick="event.stopPropagation()"><select class="ta-select ta-stat-sel ta-admin-only" data-key="thin_content" style="background:rgb(255, 255, 255);display:none" onchange="taSaveStatus(this)"><option value="Not Started" data-color="rgb(255, 255, 255)" selected>Not Started</option><option value="In Progress" data-color="rgb(252, 201, 138)">In Progress</option><option value="Need Developer's Help" data-color="rgb(252, 212, 212)">Need Developer's Help</option><option value="In Review" data-color="rgb(255, 242, 166)">In Review</option><option value="Changes Done" data-color="rgb(201, 238, 201)">Changes Done</option><option value="Not Possible" data-color="rgb(217, 217, 217)">Not Possible</option></select><span class="ta-stat-badge" data-key="thin_content" style="background:rgb(255, 255, 255)">Not Started</span></td>
+      </tr>
+      <tr class="ta-url-panel" id="ta-panel-i06">
+        <td colspan="6">
+          <div class="ta-url-inner" id="ta-urls-i06"></div>
+        </td>
+      </tr>
+      <tr class="ta-row-issue" data-id="i07" data-cat="onpage" data-prio="low" data-src="SF" onclick="taToggle('i07')">
+        <td><span class="ta-arrow" id="ta-arrow-i07">&#9654;</span>6 pages with titles below 30 characters <span class="ta-src" title="Source: Screaming Frog">SF</span></td>
+        <td><span class="ta-pill ta-pill-blue">6</span></td>
+        <td><span class="ta-prio ta-prio-low">LOW</span></td>
+        <td>Very short titles miss the opportunity to include relevant keywords and may not clearly describe the page content.</td>
+        <td>Expand titles to include the primary keyword, a modifier, and the brand name where appropriate.</td>
+        <td onclick="event.stopPropagation()"><select class="ta-select ta-stat-sel ta-admin-only" data-key="title_short" style="background:rgb(255, 255, 255);display:none" onchange="taSaveStatus(this)"><option value="Not Started" data-color="rgb(255, 255, 255)" selected>Not Started</option><option value="In Progress" data-color="rgb(252, 201, 138)">In Progress</option><option value="Need Developer's Help" data-color="rgb(252, 212, 212)">Need Developer's Help</option><option value="In Review" data-color="rgb(255, 242, 166)">In Review</option><option value="Changes Done" data-color="rgb(201, 238, 201)">Changes Done</option><option value="Not Possible" data-color="rgb(217, 217, 217)">Not Possible</option></select><span class="ta-stat-badge" data-key="title_short" style="background:rgb(255, 255, 255)">Not Started</span></td>
+      </tr>
+      <tr class="ta-url-panel" id="ta-panel-i07">
+        <td colspan="6">
+          <div class="ta-url-inner" id="ta-urls-i07"></div>
+        </td>
+      </tr>
+      <tr class="ta-row-issue" data-id="i08" data-cat="onpage" data-prio="low" data-src="SF" onclick="taToggle('i08')">
+        <td><span class="ta-arrow" id="ta-arrow-i08">&#9654;</span>14 pages with meta descriptions over 155 characters <span class="ta-src" title="Source: Screaming Frog">SF</span></td>
+        <td><span class="ta-pill ta-pill-blue">14</span></td>
+        <td><span class="ta-prio ta-prio-low">LOW</span></td>
+        <td>Meta descriptions over 155 characters get truncated in search results, cutting off your message mid-sentence.</td>
+        <td>Trim meta descriptions to 155 characters or fewer. Front-load the most important information and CTA.</td>
+        <td onclick="event.stopPropagation()"><select class="ta-select ta-stat-sel ta-admin-only" data-key="meta_long" style="background:rgb(255, 255, 255);display:none" onchange="taSaveStatus(this)"><option value="Not Started" data-color="rgb(255, 255, 255)" selected>Not Started</option><option value="In Progress" data-color="rgb(252, 201, 138)">In Progress</option><option value="Need Developer's Help" data-color="rgb(252, 212, 212)">Need Developer's Help</option><option value="In Review" data-color="rgb(255, 242, 166)">In Review</option><option value="Changes Done" data-color="rgb(201, 238, 201)">Changes Done</option><option value="Not Possible" data-color="rgb(217, 217, 217)">Not Possible</option></select><span class="ta-stat-badge" data-key="meta_long" style="background:rgb(255, 255, 255)">Not Started</span></td>
+      </tr>
+      <tr class="ta-url-panel" id="ta-panel-i08">
+        <td colspan="6">
+          <div class="ta-url-inner" id="ta-urls-i08"></div>
+        </td>
+      </tr>
+      <tr class="ta-row-issue" data-id="i09" data-cat="onpage" data-prio="low" data-src="SF" onclick="taToggle('i09')">
+        <td><span class="ta-arrow" id="ta-arrow-i09">&#9654;</span>4 pages with meta descriptions below 70 characters <span class="ta-src" title="Source: Screaming Frog">SF</span></td>
+        <td><span class="ta-pill ta-pill-blue">4</span></td>
+        <td><span class="ta-prio ta-prio-low">LOW</span></td>
+        <td>Very short meta descriptions waste valuable SERP real estate and miss the chance to persuade users to click.</td>
+        <td>Expand meta descriptions to at least 70 characters with a compelling summary and call to action.</td>
+        <td onclick="event.stopPropagation()"><select class="ta-select ta-stat-sel ta-admin-only" data-key="meta_short" style="background:rgb(255, 255, 255);display:none" onchange="taSaveStatus(this)"><option value="Not Started" data-color="rgb(255, 255, 255)" selected>Not Started</option><option value="In Progress" data-color="rgb(252, 201, 138)">In Progress</option><option value="Need Developer's Help" data-color="rgb(252, 212, 212)">Need Developer's Help</option><option value="In Review" data-color="rgb(255, 242, 166)">In Review</option><option value="Changes Done" data-color="rgb(201, 238, 201)">Changes Done</option><option value="Not Possible" data-color="rgb(217, 217, 217)">Not Possible</option></select><span class="ta-stat-badge" data-key="meta_short" style="background:rgb(255, 255, 255)">Not Started</span></td>
+      </tr>
+      <tr class="ta-url-panel" id="ta-panel-i09">
+        <td colspan="6">
+          <div class="ta-url-inner" id="ta-urls-i09"></div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+(function() {
+  var ALL_URLS = {"i01": ["https://twiningsindia.com/", "https://twiningsindia.com/blogs/tea-talk", "https://twiningsindia.com/collections/loose-leaf-tea-twinings-india", "https://twiningsindia.com/products/herbal-tea-chamomile", "https://twiningsindia.com/collections/herbal-infusions-twinings-india", "https://twiningsindia.com/collections/explore-all", "https://twiningsindia.com/products/darjeeling-green-whole-leaf-tea", "https://twiningsindia.com/pages/privacy", "https://twiningsindia.com/products/tea-gifts-the-tea-lover-collection", "https://twiningsindia.com/products/black-tea-english-breakfast", "https://twiningsindia.com/products/assam-second-flush-ctc-tea", "https://twiningsindia.com/cart", "https://twiningsindia.com/products/tea-gifts-the-explorers-collection", "https://twiningsindia.com/products/black-tea-earl-grey", "https://twiningsindia.com/products/english-breakfast-tea", "https://twiningsindia.com/collections/ctc-teas-twinings-india", "https://twiningsindia.com/collections/gifting-collection-twinings-india", "https://twiningsindia.com/pages/csr-policy", "https://twiningsindia.com/pages/frequently-asked-questions", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india", "https://twiningsindia.com/products/darjeeling-loose-leaf-tea", "https://twiningsindia.com/collections/black-teas-twinings-india", "https://twiningsindia.com/pages/contact", "https://twiningsindia.com/products/pure-green-tea", "https://twiningsindia.com/pages/sustainability", "https://twiningsindia.com/products/assam-second-flush-tea-assam", "https://twiningsindia.com/pages/cookie-policy-twinings-india", "https://twiningsindia.com/pages/about-twinings-india_june_25", "https://twiningsindia.com/pages/gallery", "https://twiningsindia.com/products/herbal-tea-ginger-lemon", "https://twiningsindia.com/collections/green-teas-twinings-india", "https://twiningsindia.com/products/green-tea-green-apple", "https://twiningsindia.com/products/green-tea-earl-grey", "https://twiningsindia.com/products/green-tea-lemon-honey", "https://twiningsindia.com/products/green-tea-pomegranate", "https://twiningsindia.com/products/green-tea-mint", "https://twiningsindia.com/products/green-tea-cranberry", "https://twiningsindia.com/products/green-tea-lemon", "https://twiningsindia.com/products/green-tea-jasmine", "https://twiningsindia.com/products/herbal-tea-peppermint", "https://twiningsindia.com/products/black-tea-darjeeling", "https://twiningsindia.com/products/tea-gifts-the-tea-moment-collection", "https://twiningsindia.com/products/black-tea-lemon", "https://twiningsindia.com/products/green-tea-strawberry", "https://twiningsindia.com/collections/explore-all?page=2", "https://twiningsindia.com/products/black-tea-assam", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/why-twinings-gifting-collection-is-the-most-thoughtful-rakhi-gift-this-year", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/assam-ctc-tea-strong-everyday-tea-twinings", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/orthodox-tea-assam-darjeeling-twinings-loose-leaf", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/rakhi-gifting-twinings-gift-collections", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/what-makes-a-premium-tea-collection-the-perfect-diwali-gift", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/the-new-language-of-luxury-diwali-gifting", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/this-diwali-gift-something-that-lasts-beyond-the-sweets", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/why-is-english-breakfast-tea-such-a-popular-morning-choice", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/green-tea-benefits-drinking-green-tea-daily", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/which-twinings-green-tea-flavour-should-a-beginner-try", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/black-tea-benefits-properties-health-advantages", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/herbal-tea-bag-benefits-weight-loss-sleep-balance"], "i02": ["https://twiningsindia.com/products/tea-gifts-the-feel-good-collection", "https://twiningsindia.com/pages/inter--500", "https://twiningsindia.com/products/sample-product", "https://twiningsindia.com/products/twinings-the-silk-route-collection", "https://twiningsindia.com/products/twinings-the-royal-british-garden-collection", "https://twiningsindia.com/products/twinings-the-silk-route-collection?variant=46594780659942", "https://twiningsindia.com/products/tea-gifts-the-feel-good-collection?variant=46433890861286", "https://twiningsindia.com/products/twinings-the-royal-british-garden-collection?variant=46594782593254", "https://www.amazon.in/stores/Twinings/page/E93731E6-621B-45C0-B894-43012230A5EE?lp_asin=B00MVO4130&ref_=ast_bln", "https://www.amazon.in/stores/page/1430296E-F148-4EE6-9DE7-0475B84B588E?ingress=2&lp_context_asin=B0DT1F46V3&visitId=1e5f4a04-7e6e-4e36-bf86-ce3405778ea7&store_ref=bl_ast_dp_brandlogo_sto&ref_=ast_bln"], "i03": ["https://twiningsindia.com/collections/explore-all%20inter--500", "http://www.twiningsindia.com/", "http://www.allaboutcookies.org/", "https://sourcedwithcare.com/pages/environmental-impacts", "https://twitter.com/share?text=Herbal%20Tea%20Benefits%20for%20Sleep,%20Weight%20%26%20Wellness&url=\nhttps://twiningsindia.com/blogs/explore-blog-s-twinings-india/herbal-tea-bag-benefits-weight-loss-sleep-balance", "https://twitter.com/share?text=Black%20Tea%20Benefits:%20Health%20%26%20Everyday%20Goodness&url=\nhttps://twiningsindia.com/blogs/explore-blog-s-twinings-india/black-tea-benefits-properties-health-advantages", "https://twitter.com/share?text=Which%20Twinings%20Green%20Tea%20Flavour%20Should%20a%20Beginner%20Try?&url=\nhttps://twiningsindia.com/blogs/explore-blog-s-twinings-india/which-twinings-green-tea-flavour-should-a-beginner-try", "https://twitter.com/share?text=Green%20Tea%20Benefits:%20Why%20Drinking%20Green%20Tea%20Daily%20Is%20Good%20for%20Health&url=\nhttps://twiningsindia.com/blogs/explore-blog-s-twinings-india/green-tea-benefits-drinking-green-tea-daily", "https://twitter.com/share?text=Why%20Is%20English%20Breakfast%20Tea%20Such%20a%20Popular%20Morning%20Choice?&url=\nhttps://twiningsindia.com/blogs/explore-blog-s-twinings-india/why-is-english-breakfast-tea-such-a-popular-morning-choice", "https://twitter.com/share?text=This%20Diwali,%20Gift%20Something%20That%20Lasts%20Beyond%20the%20Sweets&url=\nhttps://twiningsindia.com/blogs/explore-blog-s-twinings-india/this-diwali-gift-something-that-lasts-beyond-the-sweets", "https://www.health.harvard.edu/diet-and-nutrition/the-health-benefits-of-3-herbal-teas", "https://twitter.com/share?text=The%20New%20Language%20of%20Luxury%20Diwali%20Gifting&url=\nhttps://twiningsindia.com/blogs/explore-blog-s-twinings-india/the-new-language-of-luxury-diwali-gifting", "https://twitter.com/share?text=What%20Makes%20a%20Premium%20Tea%20Collection%20the%20Perfect%20Diwali%20Gift?&url=\nhttps://twiningsindia.com/blogs/explore-blog-s-twinings-india/what-makes-a-premium-tea-collection-the-perfect-diwali-gift", "https://twitter.com/share?text=Rakhi%20Gifting:%20Twinings%20Gift%20Collections%20for%20Every%20Kind%20of%20Sibling&url=\nhttps://twiningsindia.com/blogs/explore-blog-s-twinings-india/rakhi-gifting-twinings-gift-collections", "https://twitter.com/share?text=Twinings%20Loose%20Leaf%20%26%20Orthodox%20Teas%20from%20Assam%20%26%20Darjeeling&url=\nhttps://twiningsindia.com/blogs/explore-blog-s-twinings-india/orthodox-tea-assam-darjeeling-twinings-loose-leaf", "https://twitter.com/share?text=Why%20Twinings%20Gifting%20Collection%20Is%20the%20Most%20Thoughtful%20Rakhi%20Gift%20This%20Year&url=\nhttps://twiningsindia.com/blogs/explore-blog-s-twinings-india/why-twinings-gifting-collection-is-the-most-thoughtful-rakhi-gift-this-year", "https://twitter.com/share?text=Twinings%20Assam%20CTC%20Tea:%20Why%20It\u2019s%20a%20Favourite%20for%20Strong,%20Everyday%20Tea&url=\nhttps://twiningsindia.com/blogs/explore-blog-s-twinings-india/assam-ctc-tea-strong-everyday-tea-twinings"], "i04": [{"url": "https://www.twiningsindia.com/", "label": "HTTP Redirect broken \u00b7 301 \u00b7 Internal \u00b7 found on 1 page (e.g. http://www.twiningsindia.com/)"}, {"url": "https://unpkg.com/flickity@2/dist/flickity.pkgd.min.js", "label": "JavaScript broken \u00b7 302 \u00b7 External \u00b7 found on 1 page (e.g. https://twiningsindia.com/)"}], "i05": [{"url": "https://twiningsindia.com/products/tea-gifts-the-tea-lover-collection", "label": "77 chars: \u201cTwinings Tea Gifts \u2013 The Tea Lover Collection | Premium Teas\n\u2013 Twinings India\u201d"}, {"url": "https://twiningsindia.com/products/tea-gifts-the-explorers-collection", "label": "107 chars: \u201cTwinings Tea Gifts - The Explorers Collection | Premium Teas | Perfect Gift for Tea Lovers\n\u2013 Twinings India\u201d"}, {"url": "https://twiningsindia.com/products/darjeeling-loose-leaf-tea", "label": "73 chars: \u201cDarjeeling Loose Leaf Tea by Twinings | Delicate & Light\n\u2013 Twinings India\u201d"}, {"url": "https://twiningsindia.com/products/green-tea-green-apple", "label": "71 chars: \u201cGreen Apple Green Tea by Twinings | Crisp & Refreshing\n\u2013 Twinings India\u201d"}, {"url": "https://twiningsindia.com/products/green-tea-lemon-honey", "label": "72 chars: \u201cLemon & Honey Green Tea by Twinings | Smooth & Soothing\n\u2013 Twinings India\u201d"}, {"url": "https://twiningsindia.com/products/tea-gifts-the-tea-moment-collection", "label": "77 chars: \u201cTwinings Tea Gifts - The Tea Moment Collection | Premium Set\n\u2013 Twinings India\u201d"}, {"url": "https://twiningsindia.com/products/tea-gifts-the-tea-lover-collection?variant=46433891483878", "label": "77 chars: \u201cTwinings Tea Gifts \u2013 The Tea Lover Collection | Premium Teas\n\u2013 Twinings India\u201d"}, {"url": "https://twiningsindia.com/products/tea-gifts-the-explorers-collection?variant=46433891090662", "label": "107 chars: \u201cTwinings Tea Gifts - The Explorers Collection | Premium Teas | Perfect Gift for Tea Lovers\n\u2013 Twinings India\u201d"}, {"url": "https://twiningsindia.com/products/darjeeling-loose-leaf-tea?variant=46433891975398", "label": "73 chars: \u201cDarjeeling Loose Leaf Tea by Twinings | Delicate & Light\n\u2013 Twinings India\u201d"}], "i06": ["https://twiningsindia.com/blogs/tea-talk", "https://twiningsindia.com/products/herbal-tea-chamomile", "https://twiningsindia.com/products/darjeeling-green-whole-leaf-tea", "https://twiningsindia.com/products/black-tea-english-breakfast", "https://twiningsindia.com/products/assam-second-flush-ctc-tea", "https://twiningsindia.com/cart", "https://twiningsindia.com/products/tea-gifts-the-explorers-collection", "https://twiningsindia.com/products/black-tea-earl-grey", "https://twiningsindia.com/products/english-breakfast-tea", "https://twiningsindia.com/pages/csr-policy", "https://twiningsindia.com/products/darjeeling-loose-leaf-tea", "https://twiningsindia.com/pages/contact", "https://twiningsindia.com/products/pure-green-tea", "https://twiningsindia.com/products/assam-second-flush-tea-assam", "https://twiningsindia.com/pages/gallery", "https://twiningsindia.com/products/herbal-tea-ginger-lemon", "https://twiningsindia.com/products/green-tea-earl-grey", "https://twiningsindia.com/products/green-tea-lemon-honey", "https://twiningsindia.com/products/green-tea-pomegranate", "https://twiningsindia.com/products/green-tea-mint", "https://twiningsindia.com/products/green-tea-cranberry", "https://twiningsindia.com/products/green-tea-jasmine", "https://twiningsindia.com/products/herbal-tea-peppermint", "https://twiningsindia.com/products/black-tea-darjeeling", "https://twiningsindia.com/products/black-tea-lemon", "https://twiningsindia.com/products/green-tea-strawberry", "https://twiningsindia.com/collections/explore-all?page=2", "https://twiningsindia.com/products/black-tea-assam"], "i07": [{"url": "https://twiningsindia.com/collections/explore-all", "label": "25 chars: \u201cAll Teas | Twinings India\u201d"}, {"url": "https://twiningsindia.com/pages/csr-policy", "label": "27 chars: \u201cCSR Policy\n\u2013 Twinings India\u201d"}, {"url": "https://twiningsindia.com/pages/contact", "label": "27 chars: \u201cContact Us\n\u2013 Twinings India\u201d"}, {"url": "https://twiningsindia.com/pages/cookie-policy-twinings-india", "label": "28 chars: \u201cCookie Policy Twinings India\u201d"}, {"url": "https://twiningsindia.com/pages/about-twinings-india_june_25", "label": "28 chars: \u201cAbout Twinings India_June_25\u201d"}, {"url": "https://twiningsindia.com/collections/explore-all?page=1", "label": "25 chars: \u201cAll Teas | Twinings India\u201d"}], "i08": ["https://twiningsindia.com/pages/privacy", "https://twiningsindia.com/products/tea-gifts-the-tea-lover-collection", "https://twiningsindia.com/products/english-breakfast-tea", "https://twiningsindia.com/collections/ctc-teas-twinings-india", "https://twiningsindia.com/pages/csr-policy", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india", "https://twiningsindia.com/pages/sustainability", "https://twiningsindia.com/pages/cookie-policy-twinings-india", "https://twiningsindia.com/pages/gallery", "https://twiningsindia.com/collections/green-teas-twinings-india", "https://twiningsindia.com/products/tea-gifts-the-tea-moment-collection", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/why-twinings-gifting-collection-is-the-most-thoughtful-rakhi-gift-this-year", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/the-new-language-of-luxury-diwali-gifting", "https://twiningsindia.com/blogs/explore-blog-s-twinings-india/this-diwali-gift-something-that-lasts-beyond-the-sweets"], "i09": ["https://twiningsindia.com/collections/explore-all", "https://twiningsindia.com/cart", "https://twiningsindia.com/pages/contact", "https://twiningsindia.com/collections/explore-all?page=2"]};
+
+  // Status persistence — real, shared, server-side (Cloudflare KV via the
+  // reports-auth Worker's /api/tech-audit-status endpoint), replacing the
+  // old localStorage approach that only ever saved to one browser on one
+  // device and never appeared in a PDF generated anywhere else. Only the
+  // master admin login can write (enforced server-side, not just hidden in
+  // the UI); everyone else — including the client's own login — gets a
+  // read-only badge instead of a dropdown.
+  var isAdmin = window.__IS_ADMIN__ === true;
+
+  function taApplyStatus(key, status) {
+    var sel = document.querySelector('.ta-stat-sel[data-key="' + key + '"]');
+    var badge = document.querySelector('.ta-stat-badge[data-key="' + key + '"]');
+    if (sel) {
+      sel.value = status;
+      var opt = sel.options[sel.selectedIndex];
+      sel.style.background = (opt && opt.dataset.color) || '';
+    }
+    if (badge) {
+      badge.textContent = status;
+      if (sel) badge.style.background = sel.style.background;
+    }
+  }
+
+  function taLoadStatuses() {
+    fetch('api/tech-audit-status').then(function(r) { return r.json(); }).then(function(data) {
+      Object.keys(data).forEach(function(key) { taApplyStatus(key, data[key]); });
+    }).catch(function() {});
+  }
+
+  window.taSaveStatus = function(sel) {
+    var key = sel.dataset.key, status = sel.value;
+    taApplyStatus(key, status);
+    fetch('api/tech-audit-status', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ issueKey: key, status: status }),
+    }).catch(function() {});
+  };
+
+  // Show the editable dropdown only for the admin login; everyone else sees
+  // the plain read-only badge instead (both are always rendered in HTML,
+  // this just toggles which one is visible).
+  document.querySelectorAll('.ta-admin-only').forEach(function(el) {
+    el.style.display = isAdmin ? '' : 'none';
+  });
+  document.querySelectorAll('.ta-stat-badge').forEach(function(el) {
+    el.style.display = isAdmin ? 'none' : '';
+  });
+
+  // Toggle expandable URL panel
+  window.taToggle = function(iid) {
+    var panel = document.getElementById('ta-panel-' + iid);
+    var arrow = document.getElementById('ta-arrow-' + iid);
+    var isOpen = panel.classList.contains('open');
+    // Close all
+    document.querySelectorAll('.ta-url-panel').forEach(function(p) { p.classList.remove('open'); });
+    document.querySelectorAll('.ta-arrow').forEach(function(a) { a.classList.remove('open'); });
+    if (!isOpen) {
+      panel.classList.add('open');
+      arrow.classList.add('open');
+      // Populate URLs
+      var container = document.getElementById('ta-urls-' + iid);
+      if (!container.dataset.loaded) {
+        var urls = ALL_URLS[iid] || [];
+        var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:12px;color:#6B7280">' + urls.length + ' affected URLs</strong><button class="ta-copy-btn" onclick="event.stopPropagation();taCopyAll(\'' + iid + '\')">Copy All URLs</button></div>';
+        urls.forEach(function(u, idx) {
+          var isRich = (typeof u === 'object' && u !== null);
+          var url = isRich ? u.url : u;
+          html += '<div class="ta-url-item" style="flex-direction:column;align-items:flex-start;gap:2px;">'
+            + '<div style="display:flex;width:100%;align-items:center">'
+            + '<span style="min-width:36px;font-size:12px;font-weight:600;color:#94A3B8;font-family:monospace;">' + (idx+1) + '.</span>'
+            + '<a href="' + url + '" target="_blank" rel="noopener" style="flex:1">' + url + '</a>'
+            + '<button class="ta-copy-btn" onclick="event.stopPropagation();taCopyUrl(this,\'' + url.replace(/'/g, "\\'") + '\')">Copy</button>'
+            + '</div>'
+            + (isRich ? '<div style="margin-left:36px;font-size:11px;color:#9CA3AF">' + u.label + '</div>' : '')
+            + '</div>';
+        });
+        container.innerHTML = html;
+        container.dataset.loaded = '1';
+      }
+    }
+  };
+
+  window.taCopyUrl = function(btn, url) {
+    navigator.clipboard.writeText(url).then(function() {
+      btn.textContent = 'Copied!';
+      setTimeout(function() { btn.textContent = 'Copy'; }, 1500);
+    });
+  };
+
+  window.taCopyAll = function(iid) {
+    var urls = ALL_URLS[iid] || [];
+    var text = urls.map(function(u) { return (typeof u === 'object' && u !== null) ? u.url : u; }).join('\n');
+    navigator.clipboard.writeText(text).then(function() {
+      var btn = document.querySelector('#ta-urls-' + iid + ' .ta-copy-btn');
+      if (btn) { btn.textContent = 'Copied!'; setTimeout(function() { btn.textContent = 'Copy All URLs'; }, 1500); }
+    });
+  };
+
+  // Filter by category chip
+  var activeCat = 'all';
+  window.taFilter = function(btn) {
+    document.querySelectorAll('.ta-chip').forEach(function(c) { c.classList.remove('active'); });
+    btn.classList.add('active');
+    activeCat = btn.dataset.cat;
+    taApplyFilters();
+  };
+
+  window.taApplyFilters = function() {
+    var prio = document.getElementById('ta-prio-filter').value;
+    var stat = document.getElementById('ta-status-filter').value;
+    document.querySelectorAll('.ta-row-issue').forEach(function(row) {
+      var iid = row.dataset.id;
+      var show = true;
+      // SF spans every category (errors/onpage/content/technical), so it filters by
+      // source tag instead of category — GSC already has its own dedicated category.
+      // A merged row's data-src can be "GSC + SF", so both chips substring-match
+      // rather than requiring an exact "SF" / row.dataset.cat === "gsc" — a row
+      // confirmed by both sources should show up under either chip, not neither.
+      if (activeCat === 'sf') {
+        if (row.dataset.src.indexOf('SF') === -1) show = false;
+      } else if (activeCat === 'gsc') {
+        if (row.dataset.cat !== 'gsc' && row.dataset.src.indexOf('GSC') === -1) show = false;
+      } else if (activeCat !== 'all' && row.dataset.cat !== activeCat) {
+        show = false;
+      }
+      if (prio !== 'all' && row.dataset.prio !== prio) show = false;
+      if (stat !== 'all') {
+        var sel = row.querySelector('.ta-stat-sel');
+        if (sel && sel.value !== stat) show = false;
+      }
+      row.style.display = show ? '' : 'none';
+      var panel = document.getElementById('ta-panel-' + iid);
+      if (!show && panel) { panel.classList.remove('open'); }
+    });
+  };
+
+  taLoadStatuses();
+})();
+</script>
+
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
